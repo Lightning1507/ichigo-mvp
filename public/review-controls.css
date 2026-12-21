@@ -1,0 +1,53 @@
+/* Lucian UX/UI Prompt #039 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#039 */
+/* Lucian UX/UI Prompt #016 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#016 */
+
+.ux {
+  --ux-page: #fff;
+  --ux-surface: var(--surface);
+  --ux-surface-3: #f3e9de;
+  --ux-ink: var(--berry);
+  --ux-ink-2: var(--muted);
+  --ux-ink-3: var(--muted);
+  --ux-line: var(--line);
+  --ux-line-2: #bea99a;
+  --ux-accent: #24756d;
+  --ux-shadow-strong: #72132b43;
+  --ux-ease: cubic-bezier(.2,.8,.2,1);
+  --ux-spring: cubic-bezier(.34,1.45,.64,1);
+  font-family: var(--sans);
+  -webkit-tap-highlight-color: transparent;
+}
+.ux, .ux *, .ux *::before, .ux *::after { box-sizing: border-box; }
+.ux :focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 3px; }
+
+.u039 { position: relative; width: min(340px, 100%); }
+.u039-tabs { position: relative; display: flex; padding: 5px; border-radius: 999px; background: var(--ux-surface); box-shadow: 0 0 0 1px var(--ux-line); }
+.u039-pill { position: absolute; left: 0; top: 5px; bottom: 5px; width: var(--w, 0px); border-radius: 999px; background: var(--ux-ink); transform: translateX(var(--x, 5px)); box-shadow: 0 8px 16px -10px var(--ux-shadow-strong); transition: transform .5s var(--ux-spring), width .5s var(--ux-spring); }
+.u039-tab { position: relative; flex: 1; height: 42px; border: 0; padding: 0; border-radius: 999px; background: none; font-size: 14px; font-weight: 680; color: var(--ux-ink-2); white-space: nowrap; transition: color .35s var(--ux-ease); }
+.u039-tab[aria-selected="true"] { color: var(--ux-page); }
+.u039-tab:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 2px; }
+
+.u016 { position: relative; width: min(330px, 100%); display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 8px; }
+.u016-defs { position: absolute; }
+.u016-stars { display: flex; gap: 6px; width: 100%; max-width: 284px; border-radius: 16px; }
+.u016-stars:focus-visible { outline: 2px solid var(--ux-accent); outline-offset: 6px; }
+.u016-s { position: relative; width: 52px; height: 52px; flex: 0 1 52px; min-width: 0; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .35s var(--ux-spring); }
+.u016-s svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.u016-s .bg { fill: var(--ux-surface-3); stroke: var(--ux-line-2); stroke-width: 1; }
+.u016-s .fg { fill: url(#u016-g); transform-origin: 50% 55%; transform: scale(0); transition: transform .4s var(--ux-spring); }
+.u016-s.is-pre .fg { transform: scale(.72); opacity: .55; }
+.u016-s.is-on .fg { transform: scale(1); opacity: 1; }
+.u016-s:hover { transform: scale(1.12) rotate(-6deg); }
+.u016-s.is-pop { animation: u016-pop .55s var(--ux-spring); }
+@keyframes u016-pop { 0% { transform: scale(1); } 35% { transform: scale(1.32) rotate(12deg); } 100% { transform: scale(1); } }
+.u016-s i { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #ffb547; opacity: 0; pointer-events: none; }
+.u016-s.is-pop i { animation: u016-spark .6s var(--ux-ease) forwards; }
+@keyframes u016-spark { 0% { opacity: 1; transform: rotate(var(--a)) translateY(-14px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-40px) scale(.3); } }
+.u016-out { display: flex; align-items: baseline; gap: 10px; height: 32px; }
+.u016-score { font-size: 26px; font-weight: 800; letter-spacing: -.04em; color: var(--berry-dark); font-variant-numeric: tabular-nums; }
+.u016-word { position: relative; height: 24px; min-width: 132px; overflow: hidden; font-size: 14px; font-weight: 700; color: var(--muted); }
+.u016-word span { position: absolute; left: 0; top: 0; line-height: 24px; white-space: nowrap; transition: transform .5s var(--ux-spring), opacity .3s var(--ux-ease); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ux, .ux *, .ux *::before, .ux *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+}

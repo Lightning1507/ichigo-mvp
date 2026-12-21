@@ -1,0 +1,3 @@
+/*
+  X-Content-Type-Options: nosniff
+  Content-Security-Policy: default-src 'self'; img-src 'self' https://hust.edu.vn https://unireview.github.io https://img.mservice.com.vn https://attachment.momocdn.net https://image-fworker.momocdn.net https://cdn.mservice.io https://kombo.vn https://mms.img.susercontent.com https://toplist.vn https://banhtrangphucuong.vn https://static.riviu.vn https://cdn-images.vtv.vn; object-src 'none'; base-uri 'none'; frame-ancestors 'none'

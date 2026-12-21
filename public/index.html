@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f9f5eb">
+  <meta name="description" content="Lập kế hoạch ăn trưa quanh Bách khoa theo giờ vào lớp và đọc review theo khẩu vị của bạn.">
+  <title>Ichigo · Ăn trưa Bách khoa</title>
+  <link rel="icon" href="/assets/ichigo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/review-controls.css">
+  <link rel="stylesheet" href="/review-composer.css">
+  <link rel="stylesheet" href="/lunch.css">
+  <link rel="stylesheet" href="/leaflet.css">
+  <link rel="stylesheet" href="/campus-map.css">
+  <link rel="stylesheet" href="/walking-guide.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Bỏ qua điều hướng</a>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#ke-hoach" aria-label="Ichigo, lập kế hoạch">
+        <img src="/assets/ichigo.svg" width="39" height="39" alt="">
+        <span><strong>Ichigo</strong><small>Ăn trưa Bách khoa</small></span>
+      </a>
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <a href="#ke-hoach" data-page="ke-hoach" aria-current="page"><span data-icon="clock"></span>Kế hoạch</a>
+        <a href="#quan" data-page="quan"><span data-icon="pin"></span>Quán ăn</a>
+        <a href="#review" data-page="review"><span data-icon="message"></span>Đánh giá</a>
+        <a href="#hanh-trinh" data-page="hanh-trinh" id="journey-nav" hidden><span data-icon="arrow"></span>Hành trình của tôi</a>
+      </nav>
+      <button type="button" class="button button-plain profile-button" data-open="profile">
+        <span data-icon="sliders"></span><span>Khẩu vị của mình</span>
+      </button>
+    </div>
+  </header>
+  <main id="main" class="wrap" tabindex="-1">
+    <div id="demo-bar" class="demo-bar" hidden>
+      <strong><span data-icon="play"></span> Giờ mô phỏng <time id="demo-time" aria-live="polite"></time></strong>
+      <div class="inline-actions">
+        <button type="button" class="text-button" data-lunch="clock">Chỉnh giờ</button>
+        <button type="button" class="text-button" data-lunch="reset">Đặt lại</button>
+        <button type="button" class="text-button" data-lunch="live">Dùng giờ thực</button>
+      </div>
+    </div>
+    <aside id="journey-bar" class="journey-bar" aria-label="Thời gian hành trình" hidden>
+      <div id="journey-clock"></div><a class="button button-plain" href="#hanh-trinh">Về hành trình</a>
+    </aside>
+    <section id="planner-view" aria-labelledby="planner-title">
+      <section id="walking-guide" aria-labelledby="walking-title" hidden></section>
+      <section id="journey" aria-labelledby="journey-title" hidden></section>
+      <div class="top-grid" id="planning-form">
+        <section class="planning-map-card" aria-labelledby="planner-title">
+          <div class="planning-map-heading">
+            <div><h1 id="planner-title">Bản đồ quanh Bách Khoa</h1><p id="planning-map-note">Kéo để di chuyển và bấm ghim để xem địa điểm.</p></div>
+            <button type="button" class="button button-plain" id="try-demo" data-lunch="demo" data-live-only><span data-icon="play"></span> Thử tình huống mẫu</button>
+          </div>
+          <div id="planning-map" class="campus-map planning-map" role="region" aria-label="Bản đồ điểm xuất phát, điểm quay lại và quán ăn quanh Bách Khoa" aria-describedby="planning-map-note" tabindex="0"><p role="status">Đang tải bản đồ…</p></div>
+          <div class="planning-map-footer">
+            <ul class="planning-map-key" aria-label="Chú giải bản đồ">
+              <li><i class="key-place" aria-hidden="true"></i> Điểm trong trường</li>
+              <li data-live-only><i class="key-venue" aria-hidden="true"></i> Quán ăn</li>
+              <li id="planning-key-start" hidden><i class="key-start" aria-hidden="true">A</i> Xuất phát</li>
+              <li id="planning-key-back" hidden><i class="key-back" aria-hidden="true">B</i> Quay lại</li>
+              <li id="planning-key-options" hidden><i class="key-option" aria-hidden="true"></i> Quán đủ dự phòng</li>
+            </ul>
+            <button type="button" class="text-button" data-lunch="map-fit" id="planning-map-fit" disabled>Xem toàn khu</button>
+          </div>
+        </section>
+        <section class="planner-box" aria-labelledby="lunch-title">
+          <div class="planner-heading">
+            <span class="heading-icon" data-icon="calendar"></span>
+            <div><h2 id="lunch-title">Lên lịch ăn trưa</h2><p>Chọn vị trí và giờ bạn cần về lớp.</p></div>
+          </div>
+          <div class="clock-row">
+            <span><span data-icon="clock"></span><span id="planning-clock">Giờ hiện tại</span></span>
+          </div>
+          <form id="planner" novalidate>
+            <div class="form-grid">
+              <label class="field">Vị trí hiện tại<select name="start" required></select></label>
+              <label class="field">Điểm quay lại<select name="destination" required></select></label>
+            </div>
+            <div class="deadline-row">
+              <label class="field">Giờ cần về<input type="text" inputmode="numeric" name="deadline" placeholder="VD 12:30" maxlength="5" autocomplete="off" data-clock-input required></label>
+              <div class="deadline-actions" id="deadline-actions">
+                <button type="button" class="text-button" data-lunch="save-deadline">Lưu giờ này</button>
+                <button type="button" class="text-button" data-lunch="forget-deadline" hidden>Xóa giờ đã lưu</button>
+              </div>
+            </div>
+            <p class="lunch-window" id="lunch-window"></p>
+            <details class="plan-settings"><summary>Tùy chỉnh bữa trưa</summary>
+              <div class="plan-fields">
+                <label class="field">Thời gian ăn (phút)<input name="meal" type="number" min="5" max="60" value="15" required></label>
+                <label class="field">Dự phòng (phút)<input name="buffer" type="number" min="0" max="30" value="5" required></label>
+              </div>
+              <p class="data-note" id="plan-budget"></p>
+            </details>
+            <p class="form-error" id="planner-error" role="alert" hidden></p>
+            <button type="submit" class="button button-primary plan-submit"><span data-icon="search"></span>Tìm quán về kịp<span data-icon="arrow"></span></button>
+          </form>
+        </section>
+      </div>
+      <section class="results" id="planning-results" aria-labelledby="results-title">
+        <div class="section-heading">
+          <div><h2 id="results-title" tabindex="-1">Phương án ăn trưa</h2><p id="results-summary" aria-live="polite"></p></div>
+          <label class="field results-sort" id="sort-field" hidden>Sắp xếp theo
+            <select id="plan-sort"><option value="time">Về sớm nhất</option><option value="price">Giá thấp nhất</option><option value="wait">Chờ ít nhất</option><option value="taste">Khẩu vị có điểm chung</option></select>
+          </label>
+        </div>
+        <div id="results-list"></div>
+        <p class="data-note"><span data-icon="info"></span> <span>Số phút đi bộ được tính theo tuyến bản đồ. Thời gian chờ món là ước tính.</span></p>
+      </section>
+    </section>
+    <div id="restaurant-view" hidden>
+      <section id="restaurant-catalog" aria-labelledby="catalog-title">
+        <div class="review-intro catalog-intro">
+          <div><h1 id="catalog-title" tabindex="-1">Quán ăn quanh trường</h1><p>Tìm quán theo tên, món ăn hoặc khu vực quanh Bách khoa.</p></div>
+          <label class="field catalog-search"><span class="sr-only">Tìm quán</span><span class="search-box"><span data-icon="search"></span><input type="search" id="restaurant-search" placeholder="Ví dụ bún cá, Lê Thanh Nghị" autocomplete="off"></span></label>
+        </div>
+        <div class="catalog-meta">
+          <p id="restaurant-count" aria-live="polite"></p>
+          <p class="data-note"><span data-icon="info"></span> <span>Địa chỉ đối chiếu từ nguồn công khai. Giờ mở cửa và giá có thể thay đổi.</span></p>
+          <button type="button" class="button button-plain" data-lunch="map-overview" data-live-only><span data-icon="pin"></span> Xem bản đồ</button>
+        </div>
+        <div class="catalog-grid" id="restaurant-list"></div>
+      </section>
+      <section id="restaurant-detail" aria-label="Chi tiết quán" hidden></section>
+    </div>
+    <section id="review-view" aria-labelledby="reviews-title" hidden>
+      <div class="review-intro">
+        <div><h1 id="reviews-title" tabindex="-1">Đánh giá quanh trường</h1><p>Xem món đã ăn, giá thực trả và điểm chung với người viết.</p></div>
+        <button class="button button-primary" type="button" data-open="review"><span data-icon="plus"></span>Viết đánh giá</button>
+      </div>
+      <div class="review-toolbar">
+        <div class="ux u039">
+          <div class="u039-tabs" role="tablist" aria-label="Lọc đánh giá theo điểm chung">
+            <span class="u039-pill" aria-hidden="true"></span>
+            <button class="u039-tab" type="button" role="tab" id="filter-all" aria-controls="review-panel" aria-selected="true">Tất cả</button>
+            <button class="u039-tab" type="button" role="tab" id="filter-matches" aria-controls="review-panel" aria-selected="false" tabindex="-1">Có điểm chung</button>
+          </div>
+        </div>
+        <label class="field filter-place"><span>Quán ăn</span><select id="review-place"></select></label>
+      </div>
+      <div id="review-panel" role="tabpanel" aria-labelledby="filter-all" tabindex="0">
+        <div id="review-profile-note" class="notice" hidden></div>
+        <p class="review-count" id="review-count" aria-live="polite"></p>
+        <div class="review-grid" id="reviews-list"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer"><div class="wrap"><span><strong>Ichigo</strong> · Ăn trưa Bách khoa</span><span>MVP Nhóm B</span></div></footer>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <dialog id="venue-reviews-dialog" class="u305-sh" aria-labelledby="venue-reviews-title" aria-describedby="venue-reviews-summary">
+    <div class="venue-reviews-panel">
+      <header class="dialog-head venue-reviews-header">
+        <div>
+          <p class="venue-reviews-label">Đánh giá quán</p>
+          <h2 id="venue-reviews-title" tabindex="-1" autofocus></h2>
+          <div class="venue-rating" id="venue-reviews-summary" aria-live="polite"></div>
+        </div>
+        <button type="button" class="icon-button close-dialog" aria-label="Đóng đánh giá" data-icon="x"></button>
+      </header>
+      <div id="venue-reviews-list" class="venue-reviews-list"></div>
+    </div>
+  </dialog>
+  <dialog id="profile-dialog" aria-labelledby="profile-title">
+    <form id="profile-form" novalidate>
+      <div class="dialog-head"><div><h2 id="profile-title">Khẩu vị của mình</h2><p>Lưu sở thích để nhận ra những đánh giá gần với nhu cầu của bạn.</p></div><button type="button" class="icon-button close-dialog" aria-label="Đóng" data-icon="x"></button></div>
+      <div class="dialog-body">
+        <p class="data-note" id="profile-demo-note" hidden>Khẩu vị của tình huống mẫu được lưu riêng trong phiên này.</p>
+        <div class="inline-actions" aria-label="Chọn nhanh ngân sách">
+          <button class="button button-plain budget-choice" type="button" data-budget="30000">30.000 ₫</button>
+          <button class="button button-plain budget-choice" type="button" data-budget="35000">35.000 ₫</button>
+          <button class="button button-plain budget-choice" type="button" data-budget="40000">40.000 ₫</button>
+          <button class="button button-plain budget-choice" type="button" data-budget="">Mức khác</button>
+        </div>
+        <label class="field">Ngân sách mỗi bữa (₫)<input name="budget" type="number" min="1000" max="1000000" step="1" inputmode="numeric" placeholder="Ví dụ 40000" required><span class="field-error" data-error="budget"></span></label>
+        <fieldset><legend>Khẩu vị</legend><div class="chips" id="tastes"></div></fieldset>
+        <fieldset><legend>Yêu cầu ăn uống</legend><div class="chips" id="needs"></div></fieldset>
+        <p class="profile-status" id="profile-status" role="status"></p>
+        <p class="form-error" data-error="general" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" id="profile-reviews" class="button button-text" hidden>Xem đánh giá phù hợp</button>
+        <button type="button" class="button button-plain close-dialog" id="profile-cancel">Hủy</button>
+        <button class="button button-primary" type="submit">Lưu khẩu vị</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="review-dialog" class="u305-sh" aria-labelledby="write-title" aria-describedby="write-description">
+    <form id="review-form" novalidate>
+      <div class="dialog-head write-header">
+        <span class="write-icon" data-icon="edit"></span>
+        <div class="write-title"><h2 id="write-title" tabindex="-1">Viết đánh giá</h2><p id="write-description">Chia sẻ món đã ăn và điều bạn muốn người sau biết.</p></div>
+        <button type="button" class="icon-button close-dialog" aria-label="Đóng" data-icon="x"></button>
+      </div>
+      <div class="dialog-body write-body">
+        <section class="write-section write-visit" aria-labelledby="visit-title">
+          <h3 id="visit-title">Thông tin bữa ăn</h3>
+          <label class="field">Quán đã ghé<select name="restaurantId" required></select><span class="field-error" data-error="restaurantId"></span></label>
+          <label class="field">Tên món<input name="dish" maxlength="80" placeholder="Ví dụ bún cá giòn" required><span class="field-error" data-error="dish"></span></label>
+          <div class="write-visit-grid">
+            <label class="field"><span>Giá thực trả <span class="sr-only">bằng đồng</span></span><span class="write-price"><input name="price" type="number" min="0" max="10000000" step="1" inputmode="numeric" placeholder="35000" required><span aria-hidden="true">₫</span></span><span class="field-error" data-error="price"></span></label>
+            <label class="field">Ngày ghé quán<input name="date" type="date" required><span class="field-error" data-error="date"></span></label>
+          </div>
+        </section>
+        <section class="write-section write-experience" aria-labelledby="experience-title">
+          <h3 id="experience-title">Trải nghiệm của bạn</h3>
+          <div class="write-rating">
+            <span id="write-rating-label">Mức hài lòng</span>
+            <div class="ux u016" id="ratings">
+              <input type="hidden" name="rating">
+              <div class="u016-stars" role="slider" tabindex="0" aria-labelledby="write-rating-label" aria-valuemin="0" aria-valuemax="5" aria-valuenow="0" aria-valuetext="Chưa đánh giá" data-field-for="rating">
+                <svg class="u016-defs" width="0" height="0" aria-hidden="true"><defs><linearGradient id="u016-g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#FFD66B"/><stop offset=".6" stop-color="#FFAA2C"/><stop offset="1" stop-color="#FF7A45"/></linearGradient></defs></svg>
+              </div>
+              <div class="u016-out" aria-hidden="true"><span class="u016-score">—</span><span class="u016-word"><span>Chọn số sao</span></span></div>
+            </div>
+            <span class="field-error" data-error="rating"></span>
+          </div>
+          <label class="field">Nhận xét ngắn<textarea name="liked" rows="2" maxlength="500" placeholder="Ví dụ nước dùng thanh, cá giòn." required></textarea><span class="field-error" data-error="liked"></span></label>
+        </section>
+        <details class="write-section write-author" id="review-extra">
+          <summary>Thông tin thêm <span class="optional">(tùy chọn)</span></summary>
+          <label class="field">Điểm cần lưu ý<textarea name="note" rows="2" maxlength="500" placeholder="Ví dụ quán đông sau 12 giờ."></textarea><span class="field-error" data-error="note"></span></label>
+          <label class="field">Tên hiển thị<input name="alias" maxlength="35" placeholder="Sinh viên HUST"><span class="field-error" data-error="alias"></span></label>
+          <div class="write-visit-grid">
+            <label class="field">Giờ ghé<input name="visitTime" inputmode="numeric" placeholder="VD 11:52" maxlength="5" autocomplete="off" data-clock-input><span class="field-error" data-error="visitTime"></span></label>
+            <label class="field">Đã chờ (phút)<input name="waitMinutes" type="number" min="0" max="240"><span class="field-error" data-error="waitMinutes"></span></label>
+          </div>
+        </details>
+        <p class="form-error" data-error="general" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions write-actions"><button type="button" class="button button-plain close-dialog">Hủy</button><button class="button button-primary" type="submit"><span data-icon="send"></span>Đăng đánh giá</button></div>
+    </form>
+  </dialog>
+  <dialog id="journey-dialog" aria-labelledby="journey-dialog-title">
+    <form id="journey-form" novalidate>
+      <div class="dialog-head">
+        <div><h2 id="journey-dialog-title"></h2><p id="journey-dialog-description"></p></div>
+        <button type="button" class="icon-button close-dialog" aria-label="Đóng" data-icon="x"></button>
+      </div>
+      <div class="dialog-body">
+        <div id="journey-dialog-fields"></div>
+        <div id="journey-preview" class="journey-dialog-preview" aria-live="polite" hidden></div>
+        <p class="form-error" data-error="general" role="alert" hidden></p>
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="button button-plain close-dialog" id="journey-dialog-close">Đóng</button>
+        <button class="button button-primary" type="submit" id="journey-dialog-submit"></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

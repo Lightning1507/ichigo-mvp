@@ -1,0 +1,111 @@
+/* Lucian UX/UI Prompt #305 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#305 */
+
+.u305-sh {
+  --sheet-offset: 26px;
+  width: min(800px, calc(100% - 36px));
+  max-height: min(92dvh, 820px);
+  border-radius: 24px;
+  opacity: 0;
+  transform: translateY(var(--sheet-offset));
+  pointer-events: none;
+  transition: transform .45s cubic-bezier(.3,1.1,.4,1), opacity .3s, display .45s allow-discrete, overlay .45s allow-discrete;
+}
+.u305-sh[open] { opacity: 1; transform: none; pointer-events: auto; }
+.u305-sh::backdrop {
+  background: #26141ca8;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s, display .45s allow-discrete, overlay .45s allow-discrete;
+}
+.u305-sh[open]::backdrop { opacity: 1; pointer-events: auto; }
+@starting-style {
+  .u305-sh[open] { opacity: 0; transform: translateY(var(--sheet-offset)); }
+  .u305-sh[open]::backdrop { opacity: 0; }
+}
+
+#venue-reviews-dialog { width: min(650px, calc(100% - 28px)); max-height: min(85dvh, 720px); overflow: hidden; }
+.venue-reviews-panel { display: flex; flex-direction: column; max-height: min(85dvh, 720px); }
+.venue-reviews-header { align-items: start; background: #fbede7; }
+.venue-reviews-header h2 { font-size: clamp(21px, 4vw, 29px); }
+.venue-reviews-header .venue-reviews-label { margin: 0 0 4px; color: var(--berry-dark); font-size: 12px; font-weight: 700; }
+.venue-reviews-header .icon-button { flex: 0 0 44px; height: 44px; background: var(--surface); }
+#venue-reviews-summary { margin-top: 6px; font-size: 13px; }
+#venue-reviews-summary:empty { display: none; }
+.venue-reviews-list { display: grid; gap: 10px; padding: 14px 18px 18px; min-height: 0; overflow: auto; overscroll-behavior: contain; background: var(--paper); }
+.venue-reviews-list .empty { padding: 20px 14px; }
+.venue-reviews-list .empty .button { margin-top: 8px; }
+
+@media (max-width: 640px) {
+  #venue-reviews-dialog { width: 100%; max-width: 100%; margin: auto auto 0; }
+  .venue-reviews-list { padding: 10px 12px max(14px, env(safe-area-inset-bottom)); }
+}
+
+#review-form { max-height: min(92dvh, 820px); }
+.write-header { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; padding: 20px 22px 15px; background: #fbede7; }
+.write-icon { width: 48px; height: 48px; border-radius: 15px; background: var(--berry-pale); color: var(--berry-dark); }
+.write-icon .icon { width: 23px; height: 23px; }
+.write-title h2 { font-size: clamp(22px, 3.25vw, 32px); }
+.write-title p { margin-top: 4px; }
+.write-header .close-dialog { background: var(--surface); }
+.write-body {
+  grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+  grid-template-areas: "visit experience" "author experience" "error error";
+  align-items: start; align-content: start;
+  gap: 12px; padding: 15px 18px; overscroll-behavior: contain;
+}
+.write-visit { grid-area: visit; }
+.write-experience { grid-area: experience; }
+.write-author { grid-area: author; }
+.write-section { display: grid; gap: 10px; min-width: 0; padding: 13px; background: var(--surface); border: 1px solid var(--line); border-radius: 13px; }
+.write-section h3 { font-size: 15px; letter-spacing: -.02em; }
+.write-section .field { gap: 4px; }
+.write-section .field :is(input, select, textarea) { border-color: #d9c8b8; background-color: #fffefa; }
+.write-section .field :is(input, textarea)::placeholder { color: #75685f; opacity: 1; }
+.write-visit-grid { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 8px; }
+.write-visit-grid input[type="date"] { padding-inline: 7px; }
+.write-visit-grid input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+.write-price { position: relative; display: block; }
+.write-price input { padding-inline-end: 29px; appearance: textfield; }
+.write-price input::-webkit-inner-spin-button, .write-price input::-webkit-outer-spin-button { appearance: none; }
+.write-price > span { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-weight: 600; }
+.write-rating { padding: 8px 11px; background: #fbf1e3; border-radius: 9px; }
+#write-rating-label { display: block; font-size: 13px; font-weight: 700; }
+.write-rating .u016 { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; gap: 0 9px; width: 100%; }
+.write-rating .u016-stars { width: auto; gap: 3px; max-width: 100%; }
+.write-rating .u016-s { width: 40px; height: 44px; flex-basis: 40px; }
+.write-rating .u016-out { height: 25px; align-items: center; gap: 5px; }
+.write-rating .u016-score { font-size: 16px; }
+.write-rating .u016-word { font-size: 12px; }
+.write-section textarea { min-height: 59px; }
+.write-body > [data-error="general"] { grid-area: error; margin-top: 0; padding: 9px 11px; background: var(--berry-pale); border-radius: 8px; }
+.write-actions { padding: 11px 18px; }
+.write-actions .button-primary { min-width: 144px; }
+
+@media (max-width: 650px) {
+  .u305-sh {
+    --sheet-offset: 105%;
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: min(540px, 100%);
+    max-width: 100%;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 -12px 30px -14px #0006;
+  }
+  .write-header { gap: 9px; padding: 12px 14px; }
+  .write-icon { width: 41px; height: 41px; border-radius: 12px; }
+  .write-icon .icon { width: 20px; height: 20px; }
+  .write-title p { font-size: 12px; }
+  .write-body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "visit" "experience" "author" "error"; padding: 10px 12px; gap: 9px; }
+  .write-section { padding: 10px; gap: 8px; }
+  .write-section :is(input, select, textarea) { font-size: 16px; }
+  .write-actions { padding: 9px 12px max(9px, env(safe-area-inset-bottom)); }
+  .write-actions .button-primary { flex: 1; }
+}
+
+@media (max-width: 350px) {
+  .write-visit-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .u305-sh, .u305-sh::backdrop { transition: none !important; }
+}

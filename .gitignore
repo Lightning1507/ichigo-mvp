@@ -1,0 +1,5 @@
+/data/
+/test-db-*/
+/node_modules/
+/.wrangler/
+/.dev.vars*

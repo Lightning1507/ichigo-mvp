@@ -1,0 +1,19 @@
+{
+  "name": "ichigo-nhom-b",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-08",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "ichigo-nhom-b",
+      "database_id": "4e04f09a-2a72-46a0-a5c1-5f36d6168823"
+    }
+  ]
+}
