@@ -6,33 +6,28 @@ export function waiting(j, p, now, demo) {
     due = j.waitingUntil[j.restaurantId];
   const estimate = initialWait(p.restaurant);
   const skips = [...new Set([1, 3, estimate])].filter(minutes => minutes > 0);
-  const expired = now >= due;
-  const risk = left <= 2,
-    check = expired || (!known && spent >= 3);
-  const msg =
-    left < 0
-      ? 'Đã hết thời gian chờ có dự phòng'
-      : left === 0
-        ? 'Đã tới mốc cần nhận món'
-        : risk
-          ? 'Chỉ còn ' + left + ' phút để nhận món'
-          : expired
-            ? known
-              ? 'Đã tới giờ quán hẹn'
-              : `Đã hết ${estimate} phút tạm tính`
-            : check
-              ? 'Bạn đã hỏi quán chưa?'
-              : known
-                ? 'Quán hẹn khoảng ' + clock(due)
-                : 'Quán báo bao lâu có món?';
-  const desc = expired
-    ? 'Chưa có món? Hỏi lại quán và cập nhật số phút còn chờ.'
-    : !known
-      ? `Tạm tính ${estimate} phút từ lúc đến. Hỏi quán để cập nhật.`
-      : due > now + left
-        ? 'Chờ tới giờ hẹn sẽ thiếu thời gian dự phòng.'
-        : 'Còn khoảng ' + (due - now) + ' phút theo lời quán.';
-  const warn = risk || check || (known && due > now + left);
+  const unknown = due == null;
+  const expired = !unknown && now >= due;
+  const risk = left <= 2;
+  const warn = risk || expired || (known && due > now + left);
+  let msg = 'Đang chờ món';
+  let desc = unknown ? 'Chưa rõ thời gian chờ. Hỏi quán để cập nhật.'
+    : (known ? 'Quán hẹn khoảng ' : 'Dự kiến nhận món lúc ') + clock(due);
+  if (expired) {
+    msg = known ? 'Đã tới giờ quán hẹn' : 'Đã hết thời gian chờ dự kiến';
+    desc = 'Chưa có món? Hỏi lại quán và cập nhật thời gian chờ.';
+  } else if (known && due > now + left) {
+    desc += '. Chờ đến lúc đó sẽ thiếu thời gian dự phòng.';
+  }
+  if (left + j.buffer <= 0) {
+    msg = left + j.buffer === 0 ? 'Cần nhận món ngay để kịp giờ' : 'Ăn đủ thời gian sẽ trễ giờ';
+    desc = 'Hãy tính lại thời gian ăn hoặc về thẳng lớp.';
+  } else if (left <= 0) {
+    msg = 'Nên tính lại phương án';
+    desc = 'Còn ' + (left + j.buffer) + ' phút để nhận món nếu dùng hết dự phòng.';
+  } else if (risk) {
+    msg = 'Chỉ còn ' + left + ' phút để nhận món và giữ dự phòng';
+  }
   const status =
     left < 0
       ? 'Nếu nhận ngay, dự kiến về lúc ' + clock(now + p.meal + p.inbound)
@@ -42,8 +37,8 @@ export function waiting(j, p, now, demo) {
  <div class="mini7">Đã chờ <strong>${spent} phút</strong></div>
  <div role="status" class="decision-text ${warn ? 'urgent7' : ''}"><h2>${msg}</h2><p>${desc}</p></div>
  <div class="limit7">${status}</div>
- <div class="buttons7"><button class="button button-primary" data-lunch="delay">${known ? 'Cập nhật thời gian chờ' : 'Nhập thời gian quán báo'}</button>
- <button class="button button-plain" data-lunch="dine">Đã nhận món</button></div>
+ <div class="buttons7"><button class="button button-primary" data-lunch="dine">Đã nhận món</button>
+ <button class="button button-plain" data-lunch="delay">${known || unknown || expired ? 'Cập nhật thời gian chờ' : 'Quán đông, tính lại'}</button></div>
  <button class="text-button" data-lunch="return">Về thẳng lớp</button>
  </section>
  ${game(j, risk, warn ? msg : '')}</div>

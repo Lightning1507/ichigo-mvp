@@ -146,13 +146,19 @@ function comparisonCard(plan, label, action, help = '') {
 }
 
 function comparison(journey, { current, alternative, safe, limited, overBudget }, venueRating) {
-  const preferred =
+  const unknown = journey.waitingUntil[journey.restaurantId] == null;
+  const preferred = unknown ||
     current.status.tone === 'late' || (current.remainingMinutes < 0 && alternative?.remainingMinutes >= 0);
   const availableAfterFood = journey.deadline - current.readyAt;
   const other = [...safe, ...limited].slice(1);
   return `<div class="comparison" aria-labelledby="journey-title">
     <div class="comparison-grid">
-      ${comparisonCard(
+      ${unknown ? `<article class="path-card">
+        <p class="path-label">Quán hiện tại</p><h3>${escape(current.restaurant.name)}</h3>
+        <div class="return-time tone-warning"><strong>Chưa rõ thời gian chờ tại quán</strong></div>
+        <div>${current.maxWait >= 0 ? 'Có thể chờ thêm ' + current.maxWait + ' phút để giữ dự phòng.' : 'Không còn đủ thời gian dự phòng.'}</div>
+        <div class="inline-actions path-actions">${actionButton('keep','Tiếp tục chờ')}</div>
+      </article>` : comparisonCard(
         current,
         'Tiếp tục chờ',
         actionButton('keep', 'Tiếp tục chờ', preferred && alternative ? 'plain' : 'primary'),

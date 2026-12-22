@@ -145,3 +145,17 @@ test('10c. Kiểm tra trường review tùy chọn và bỏ bài thử khỏi đ
   assert.ok(validateReview({ ...review, dish: ' ' }).errors.dish);
   assert.deepEqual(summarizeRatings([review, { ...review, rating: 1, simulated: true }]).get(review.restaurantId), { average: 4, count: 1, example: true });
 });
+
+test('Chưa rõ thời gian chờ vẫn tìm được quán khác và có thể báo lại sau', () => {
+  const reported = step(atBunCa(), 'report', 713, { wait: 25 });
+  const unknown = step(reported, 'unknown-wait', 714);
+  assert.equal(unknown.status, 'REPLANNING');
+  assert.equal(unknown.waitingUntil[bunCa.id], undefined);
+  assert.equal(unknown.quotedAt, null);
+  const plan = compareJourney(unknown, 714).alternative;
+  assert.ok(plan);
+  assert.equal(step(unknown, 'switch', 714, { plan }).changes[0].minutes, null);
+  const kept = step(unknown, 'keep', 715);
+  assert.equal(kept.arrivedAt, 712);
+  assert.equal(currentEstimate(step(kept, 'report', 716, { wait: 10 }), 717).wait, 9);
+});

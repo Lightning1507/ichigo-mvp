@@ -361,7 +361,8 @@ export function mountLunch({ venueRating, getProfile, getReviews, onModeChange, 
     if (['SELECTED', 'TRAVELLING'].includes(key)) arr[3][0] = 'Về ước tính';
     if (trip && ['ARRIVED', 'REPLANNING'].includes(key)) {
       const expired = minute >= trip.waitingUntil[trip.restaurantId];
-      if (expired) arr[3] = ['Dự kiến về', 'Cập nhật'];
+      if (trip.waitingUntil[trip.restaurantId] == null) arr[3] = ['Dự kiến về', 'Chưa rõ'];
+      else if (expired) arr[3] = ['Dự kiến về', 'Cập nhật'];
       else if (trip.quotedAt == null) arr[3][0] = 'Về ước tính';
     }
     const view =
@@ -821,12 +822,13 @@ export function mountLunch({ venueRating, getProfile, getReviews, onModeChange, 
     open(
       'delay',
       'Quán báo còn chờ bao lâu?',
-      placeName(j.position),
+      'Hỏi nhân viên số phút còn phải chờ để tính lại giờ về.',
       `
       <div class="spent6"><b id="spent"></b><span id="limit6"></span></div>
       <div class="presets6">${[5, 10, 15, 20, 25].map((n) => '<button type="button" data-extra="' + n + '">' + n + ' phút</button>').join('')}<button type="button" data-extra="other">Khác</button></div>
-      <label class="custom6" ${demo() && j.changes.length ? '' : 'hidden'}>Số phút còn chờ<input type="number" name="wait" min="0" max="240" placeholder="Ví dụ 12" value="${demo() ? (j.changes.length ? initialWait(getLocation(j.restaurantId)) : 25) : ''}"></label>`,
-      'So sánh với quán khác',
+      <label class="custom6" ${demo() && j.changes.length ? '' : 'hidden'}>Số phút còn chờ<input type="number" name="wait" min="0" max="240" placeholder="Ví dụ 12" value="${demo() ? (j.changes.length ? initialWait(getLocation(j.restaurantId)) : 25) : ''}"></label>
+      <button type="button" class="text-button" data-lunch="unknown-wait">Chưa rõ, tìm quán khác</button>`,
+      'Tính lại giờ về',
       () => {
         const wait = number(form.elements.wait.value);
         if (!validMinutes(wait, 0, 240)) return 'Kiểm tra số phút chờ.';
@@ -923,6 +925,10 @@ export function mountLunch({ venueRating, getProfile, getReviews, onModeChange, 
       }
     },
     delay,
+    'unknown-wait': () => {
+      dialog.close();
+      transition({ type: 'unknown-wait' });
+    },
     keep: () => transition({ type: 'keep' }),
     meal: () =>
       open(

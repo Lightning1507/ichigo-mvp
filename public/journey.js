@@ -53,6 +53,8 @@ export function advanceJourney(journey, action, now) {
         waitingUntil: { [journey.restaurantId]: now + initialWait(getLocation(journey.restaurantId)) },
         visits: [...journey.visits, { id: journey.restaurantId, arrivedAt: now }]
       });
+    case 'unknown-wait':
+      return canReport(status) ? progress('REPLANNING', { quotedAt: null, waitingUntil: {} }) : null;
     case 'report':
       if (!canReport(status) || !Number.isInteger(action.wait) || action.wait < 0 || action.wait > 240) return null;
       return progress('REPLANNING', { quotedAt: now, waitingUntil: { ...journey.waitingUntil, [journey.restaurantId]: now + action.wait } });
@@ -66,10 +68,10 @@ export function advanceJourney(journey, action, now) {
       if (!plan || !canChoose(status) || status === 'COMPLETED' || plan.actualMargin < 0) return null;
       if (plan.restaurant.id === journey.restaurantId) return patch({ dishIndex: plan.item.index });
 
-      const oldArrival = currentEstimate(journey, now).estimatedArrival;
+      const oldArrival = journey.waitingUntil[journey.restaurantId] == null ? null : currentEstimate(journey, now).estimatedArrival;
       return progress('TRAVELLING', {
         restaurantId: plan.restaurant.id, dishIndex: plan.item.index, arrivedAt: null, quotedAt: null, waitingUntil: {},
-        changes: [...journey.changes, { from: journey.restaurantId, to: plan.restaurant.id, minutes: oldArrival - plan.estimatedArrival }]
+        changes: [...journey.changes, { from: journey.restaurantId, to: plan.restaurant.id, minutes: oldArrival == null ? null : oldArrival - plan.estimatedArrival }]
       });
     }
     case 'dine':
