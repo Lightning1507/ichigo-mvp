@@ -93,18 +93,25 @@ export function pickMenuItem(restaurant, budget, sort, dishIndex) {
   return indexed.find(item => !budget || (item.price != null && item.price <= budget)) ?? pickMenuItem(restaurant, budget, 'price');
 }
 
+export const DEFAULT_WAIT = 8;
+
+export function initialWait(restaurant) {
+  return restaurant.wait ?? DEFAULT_WAIT;
+}
+
 export function estimateRestaurant(input, restaurant, { dishIndex, wait, travelMinutes } = {}) {
   const outbound = travelMinutes ?? walk(input.start, restaurant.id, input.mode);
   const inbound = walk(restaurant.id, input.destination, input.mode);
   if (outbound === null || inbound === null) return null;
   const reportedUntil = input.waitingUntil?.[restaurant.id];
+  const unknownWait = wait == null && !Number.isInteger(reportedUntil);
   const waiting = wait ?? (Number.isInteger(reportedUntil)
     ? Math.max(0, reportedUntil - input.now - outbound)
-    : restaurant.wait);
+    : initialWait(restaurant));
   const item = pickMenuItem(restaurant, input.budget, input.sort, dishIndex);
   const priceEstimate = item.price ?? restaurant.typicalPrice ?? null;
   return {
-    ...estimateTiming({ ...input, outbound, inbound, wait: waiting }), restaurant, item,
+    ...estimateTiming({ ...input, outbound, inbound, wait: waiting }), defaultWait: unknownWait, restaurant, item,
     priceEstimate, budget: input.budget, inBudget: !input.budget || priceEstimate == null || priceEstimate <= input.budget,
     matchingReview: (input.relevance?.[restaurant.id] ?? 0) > 0
   };

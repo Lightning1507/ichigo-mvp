@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="/leaflet.css">
   <link rel="stylesheet" href="/campus-map.css">
   <link rel="stylesheet" href="/walking-guide.css">
+  <link rel="stylesheet" href="/experience.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -30,21 +31,15 @@
         <a href="#review" data-page="review"><span data-icon="message"></span>Đánh giá</a>
         <a href="#hanh-trinh" data-page="hanh-trinh" id="journey-nav" hidden><span data-icon="arrow"></span>Hành trình của tôi</a>
       </nav>
-      <button type="button" class="button button-plain profile-button" data-open="profile">
+      <div class="user-tools"><button type="button" class="button button-plain profile-button" data-open="profile">
         <span data-icon="sliders"></span><span>Khẩu vị của mình</span>
       </button>
-    </div>
-  </header>
+<details id="mode-menu"><summary title="Chọn chế độ sử dụng" aria-label="Chọn chế độ sử dụng"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10M10 7l5 3-5 3z"/></svg><span id="mode-name" hidden></span></summary><div class="switcher"><div class="modes"><button data-lunch="live" id="regular">Giờ thực</button><button data-lunch="demo" id="present">Trình chiếu</button></div>
+<span id="normal-note">Giờ thực · Tự chọn điểm đi và hạn về</span>
+<div id="demo-bar" hidden><b>Giờ mô phỏng <time id="demo-time"></time></b><button class="text-button" data-lunch="clock">Tua thời gian</button><button class="text-button" data-lunch="reset">Đặt lại</button></div></div>
+</details></div></div></header>
   <main id="main" class="wrap" tabindex="-1">
-    <div id="demo-bar" class="demo-bar" hidden>
-      <strong><span data-icon="play"></span> Giờ mô phỏng <time id="demo-time" aria-live="polite"></time></strong>
-      <div class="inline-actions">
-        <button type="button" class="text-button" data-lunch="clock">Chỉnh giờ</button>
-        <button type="button" class="text-button" data-lunch="reset">Đặt lại</button>
-        <button type="button" class="text-button" data-lunch="live">Dùng giờ thực</button>
-      </div>
-    </div>
-    <aside id="journey-bar" class="journey-bar" aria-label="Thời gian hành trình" hidden>
+    <div id="pulse"></div><aside id="journey-bar" class="journey-bar" aria-label="Thời gian hành trình" hidden>
       <div id="journey-clock"></div><a class="button button-plain" href="#hanh-trinh">Về hành trình</a>
     </aside>
     <section id="planner-view" aria-labelledby="planner-title">
@@ -53,14 +48,14 @@
       <div class="top-grid" id="planning-form">
         <section class="planning-map-card" aria-labelledby="planner-title">
           <div class="planning-map-heading">
-            <div><h1 id="planner-title">Bản đồ quanh Bách Khoa</h1><p id="planning-map-note">Kéo để di chuyển và bấm ghim để xem địa điểm.</p></div>
-            <button type="button" class="button button-plain" id="try-demo" data-lunch="demo" data-live-only><span data-icon="play"></span> Thử tình huống mẫu</button>
+            <div><h1 id="planner-title">Bản đồ Bách Khoa</h1><p id="planning-map-note">Kéo để di chuyển và bấm ghim để xem địa điểm.</p></div>
+            <button type="button" class="button button-plain" id="try-demo" hidden data-lunch="demo"><span data-icon="play"></span> Thử tình huống mẫu</button>
           </div>
           <div id="planning-map" class="campus-map planning-map" role="region" aria-label="Bản đồ điểm xuất phát, điểm quay lại và quán ăn quanh Bách Khoa" aria-describedby="planning-map-note" tabindex="0"><p role="status">Đang tải bản đồ…</p></div>
-          <div class="planning-map-footer">
+          <div class="planning-map-footer"><label class="food-layer"><input type="checkbox" id="food-layer"> Hiện quán ăn</label>
             <ul class="planning-map-key" aria-label="Chú giải bản đồ">
-              <li><i class="key-place" aria-hidden="true"></i> Điểm trong trường</li>
-              <li data-live-only><i class="key-venue" aria-hidden="true"></i> Quán ăn</li>
+              <li><i class="key-place" aria-hidden="true"></i> Tòa nhà</li>
+              <li><i class="key-venue" aria-hidden="true"></i> Quán ăn</li>
               <li id="planning-key-start" hidden><i class="key-start" aria-hidden="true">A</i> Xuất phát</li>
               <li id="planning-key-back" hidden><i class="key-back" aria-hidden="true">B</i> Quay lại</li>
               <li id="planning-key-options" hidden><i class="key-option" aria-hidden="true"></i> Quán đủ dự phòng</li>
@@ -78,8 +73,8 @@
           </div>
           <form id="planner" novalidate>
             <div class="form-grid">
-              <label class="field">Vị trí hiện tại<select name="start" required></select></label>
-              <label class="field">Điểm quay lại<select name="destination" required></select></label>
+              <label class="field"><span class="start-tag">Điểm đi</span><select name="start" required></select></label>
+              <label class="field"><span class="end-tag">Điểm về</span><select name="destination" required></select></label>
             </div>
             <div class="deadline-row">
               <label class="field">Giờ cần về<input type="text" inputmode="numeric" name="deadline" placeholder="VD 12:30" maxlength="5" autocomplete="off" data-clock-input required></label>
@@ -89,13 +84,13 @@
               </div>
             </div>
             <p class="lunch-window" id="lunch-window"></p>
-            <details class="plan-settings"><summary>Tùy chỉnh bữa trưa</summary>
+            <div class="plan-settings">
               <div class="plan-fields">
                 <label class="field">Thời gian ăn (phút)<input name="meal" type="number" min="5" max="60" value="15" required></label>
                 <label class="field">Dự phòng (phút)<input name="buffer" type="number" min="0" max="30" value="5" required></label>
               </div>
               <p class="data-note" id="plan-budget"></p>
-            </details>
+            </div>
             <p class="form-error" id="planner-error" role="alert" hidden></p>
             <button type="submit" class="button button-primary plan-submit"><span data-icon="search"></span>Tìm quán về kịp<span data-icon="arrow"></span></button>
           </form>
@@ -103,13 +98,13 @@
       </div>
       <section class="results" id="planning-results" aria-labelledby="results-title">
         <div class="section-heading">
-          <div><h2 id="results-title" tabindex="-1">Phương án ăn trưa</h2><p id="results-summary" aria-live="polite"></p></div>
+          <div><h2 id="results-title" tabindex="-1">Gợi ý quán</h2><p id="results-summary" aria-live="polite"></p></div>
           <label class="field results-sort" id="sort-field" hidden>Sắp xếp theo
-            <select id="plan-sort"><option value="time">Về sớm nhất</option><option value="price">Giá thấp nhất</option><option value="wait">Chờ ít nhất</option><option value="taste">Khẩu vị có điểm chung</option></select>
+            <select id="plan-sort"><option value="time">Về sớm nhất</option><option value="price">Giá thấp nhất</option><option value="taste">Khẩu vị có điểm chung</option></select>
           </label>
         </div>
         <div id="results-list"></div>
-        <p class="data-note"><span data-icon="info"></span> <span>Số phút đi bộ được tính theo tuyến bản đồ. Thời gian chờ món là ước tính.</span></p>
+        <p class="data-note"><span data-icon="info"></span> <span>Hỏi quán và cập nhật thời gian chờ để tính lại giờ về.</span></p>
       </section>
     </section>
     <div id="restaurant-view" hidden>
@@ -121,7 +116,7 @@
         <div class="catalog-meta">
           <p id="restaurant-count" aria-live="polite"></p>
           <p class="data-note"><span data-icon="info"></span> <span>Địa chỉ đối chiếu từ nguồn công khai. Giờ mở cửa và giá có thể thay đổi.</span></p>
-          <button type="button" class="button button-plain" data-lunch="map-overview" data-live-only><span data-icon="pin"></span> Xem bản đồ</button>
+          <button type="button" class="button button-plain" data-lunch="map-overview"><span data-icon="pin"></span> Xem bản đồ</button>
         </div>
         <div class="catalog-grid" id="restaurant-list"></div>
       </section>

@@ -1,4 +1,4 @@
-import { estimateRestaurant, findPlans, getLocation, walk } from './model.js';
+import { initialWait, estimateRestaurant, findPlans, getLocation, walk } from './model.js';
 
 export const demoDefaults = Object.freeze({ start: 'C1', destination: 'D3', now: 705, deadline: 750, meal: 15, buffer: 5, budget: 40000 });
 
@@ -49,13 +49,13 @@ export function advanceJourney(journey, action, now) {
     case 'arrive':
       if (!['SELECTED', 'TRAVELLING'].includes(status)) return null;
       return progress('ARRIVED', {
-        position: journey.restaurantId, arrivedAt: now,
-        waitingUntil: { ...journey.waitingUntil, [journey.restaurantId]: journey.waitingUntil[journey.restaurantId] ?? now + getLocation(journey.restaurantId).wait },
+        position: journey.restaurantId, arrivedAt: now, quotedAt: null,
+        waitingUntil: { [journey.restaurantId]: now + initialWait(getLocation(journey.restaurantId)) },
         visits: [...journey.visits, { id: journey.restaurantId, arrivedAt: now }]
       });
     case 'report':
       if (!canReport(status) || !Number.isInteger(action.wait) || action.wait < 0 || action.wait > 240) return null;
-      return progress('REPLANNING', { waitingUntil: { ...journey.waitingUntil, [journey.restaurantId]: now + action.wait } });
+      return progress('REPLANNING', { quotedAt: now, waitingUntil: { ...journey.waitingUntil, [journey.restaurantId]: now + action.wait } });
     case 'meal':
       if (!canReport(status) || !Number.isInteger(action.minutes) || action.minutes < 5 || action.minutes > 60) return null;
       return patch({ meal: action.minutes });
@@ -65,9 +65,10 @@ export function advanceJourney(journey, action, now) {
       const plan = action.plan;
       if (!plan || !canChoose(status) || status === 'COMPLETED' || plan.actualMargin < 0) return null;
       if (plan.restaurant.id === journey.restaurantId) return patch({ dishIndex: plan.item.index });
+
       const oldArrival = currentEstimate(journey, now).estimatedArrival;
       return progress('TRAVELLING', {
-        restaurantId: plan.restaurant.id, dishIndex: plan.item.index, arrivedAt: null,
+        restaurantId: plan.restaurant.id, dishIndex: plan.item.index, arrivedAt: null, quotedAt: null, waitingUntil: {},
         changes: [...journey.changes, { from: journey.restaurantId, to: plan.restaurant.id, minutes: oldArrival - plan.estimatedArrival }]
       });
     }

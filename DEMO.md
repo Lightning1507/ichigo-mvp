@@ -1,13 +1,11 @@
-# Tình huống mẫu Ichigo
+# Trình chiếu Ichigo
 
-Trên trang **Kế hoạch**, chọn **Thử tình huống mẫu**. Nếu đã thử trước đó, bấm **Đặt lại** để bắt đầu lúc **11:45** ở **Nhà C1**, với hạn về **Giảng đường D3** lúc **12:35**. Tình huống mẫu dùng cùng quán, thực đơn và tuyến đi bộ với chế độ giờ thực. Đồng hồ chỉ tiến khi bạn thao tác.
+Mở [bản trình chiếu trên máy](http://127.0.0.1:4173/?mode=demo) hoặc chọn biểu tượng màn hình ở góc trên bên phải rồi chọn **Trình chiếu**. Nếu đã thử trước đó, mở lại menu và bấm **Đặt lại**.
 
-| Bước | Thao tác | Kết quả dự kiến |
-| --- | --- | --- |
-| 1. Chọn quán | Xem **Căng tin D2A · Hải Yến**. Bấm sao để đọc đánh giá, hoặc chọn **Xem tuyến** để mở bản đồ và các bước chỉ đường. Bấm **Chọn quán và bắt đầu đi**. | Cả chặng khoảng 5 phút đi bộ. Nếu ăn theo dự kiến ban đầu, về lớp khoảng **12:19**. |
-| 2. Đi đến quán | Bấm **Đi thêm 1 phút** để xem ghim di chuyển. Bấm **Đã đến quán** và xác nhận số phút còn lại đã điền sẵn. | Đến quán lúc **11:50**. |
-| 3. Báo chờ | Bấm **Quán đông, tính lại** rồi chọn **Thử đợi 3 phút, còn chờ 25 phút**. Xem dự báo, sau đó bấm **Tìm lại từ đây**. | Đồng hồ chuyển sang **11:53**. Chờ tiếp sẽ về khoảng **12:39**. Đổi sang **Nhà ăn sinh viên A1-5** sẽ về khoảng **12:30**. |
-| 4. Đổi quán và ăn | Chọn phương án đổi, xác nhận và xem tuyến mới từ quán đang đứng. Xác nhận đi 9 phút, chờ món 8 phút và ăn 15 phút. | Đến quán mới lúc **12:02**, nhận món **12:10**, ăn xong **12:25**. |
-| 5. Về lớp và đánh giá | Đi theo tuyến về D3. Bấm **Đã về lớp** và xác nhận 5 phút đi bộ. Mở **Viết đánh giá** để thử đăng bài. | Về lúc **12:30**, sớm 5 phút. Đánh giá có nhãn **Bài thử · Riêng bạn**. |
+1. **Lên lịch**. Kiểm tra C1 → D3, 11:45 → 12:35, ăn 15 phút và dự phòng 5 phút. Bấm **Tìm quán về kịp**. Ichigo dùng ước tính riêng của mỗi quán. Hải Yến và A1-5 đều có mốc 8 phút. Hải Yến dự kiến về 12:19, A1-5 về 12:23.
+2. **Đến Hải Yến**. Bấm số sao để xem đánh giá rồi quay lại. Chọn **Bắt đầu đi**, thử **Đi thêm 1 phút**, bấm **Tua tới nơi** rồi **Đã đến quán** lúc 11:50.
+3. **Hỏi thời gian chờ**. Thử chơi Dâu chạy bộ. Bấm **+3 phút** trên thanh tua để đến 11:53. Chọn **Nhập thời gian quán báo**, chọn **25 phút** rồi **So sánh với quán khác**. Đây là thời gian còn phải chờ kể từ lúc hỏi. Nếu ở lại, dự kiến về 12:39. Nếu đổi sang A1-5 và chờ 8 phút, dự kiến về 12:30.
+4. **Đổi quán**. Bấm **Chuyển sang quán này** và xác nhận. **Tua tới nơi** rồi xác nhận đến A1-5 lúc 12:02. Bấm **+8 phút**, sau đó **Đã nhận món** lúc 12:10. Thử chơi tiếp hoặc bấm **Tôi đã ăn xong** để chuyển đến 12:25.
+5. **Về lớp**. Chọn **Tua tới nơi**, bấm **Đã về lớp** lúc 12:30. Kiểm tra kết quả sớm 5 phút và mở **Viết đánh giá**. Bài thử được giữ riêng trong phiên trình chiếu.
 
-Trong màn chỉ đường, mở **Tùy chọn → Giả lập đi lệch tuyến** để thử tính lại từ vị trí mô phỏng. Khi thay đổi tuyến hoặc số phút chờ, các giờ dự kiến cập nhật theo thao tác đó. **Chỉnh giờ** cho phép tiến nhanh hơn. **Dùng giờ thực** đưa bạn trở lại phiên đang dùng giờ thật.
+Trong chế độ **Giờ thực**, đồng hồ chạy theo giờ Việt Nam và các nút tua được ẩn. Có thể nhập thời gian khác bằng **Khác**. Khi hết thời gian dự kiến, ứng dụng nhắc kiểm tra món và chờ người dùng xác nhận.

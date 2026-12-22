@@ -1,5 +1,5 @@
 import { campusExampleReviews, emptyProfile, needOptions, tasteOptions } from './data.js';
-import { clock, findRestaurants, getLocation, money, parseEnteredClock, restaurantsForMode, reviewRelevance, summarizeRatings, tasteLabel, today, validateProfile, validateReview } from './model.js';
+import { clock, initialWait, findRestaurants, getLocation, money, parseEnteredClock, restaurantsForMode, reviewRelevance, summarizeRatings, tasteLabel, today, validateProfile, validateReview } from './model.js';
 import { canChoose } from './journey.js';
 import { mountLunch } from './lunch.js';
 import { actionButton, displayPrice, menuPhoto, timingStatus, venuePhoto } from './lunch-view.js';
@@ -51,7 +51,7 @@ function getProfile(mode) {
   return mode === 'demo' ? demoProfile : profile;
 }
 
-demoProfile = readDemo('profile', { ...emptyProfile, budget: 40000 });
+demoProfile = readDemo('profile', { ...emptyProfile, budget: 40000, tastes: ['Nhiều rau'], needs: ['Không cay'] });
 demoPosts = readDemo('reviews', []);
 
 for (const node of $$('[data-icon]')) node.innerHTML = icon(node.dataset.icon);
@@ -77,7 +77,7 @@ const lunch = mountLunch({
   toast: showToast,
   onReview: openReview,
   onModeChange() {
-    demoProfile = readDemo('profile', { ...emptyProfile, budget: 40000 });
+    demoProfile = readDemo('profile', { ...emptyProfile, budget: 40000, tastes: ['Nhiều rau'], needs: ['Không cay'] });
     demoPosts = readDemo('reviews', []);
     reviews = undefined;
     venueRatings = new Map();
@@ -181,7 +181,7 @@ function renderRestaurant(id, animate) {
         <dl class="detail-facts">
           <div><dt>Món gợi ý</dt><dd>${escape(restaurant.dish)}</dd></div>
           <div><dt>Mức giá</dt><dd class="price">${displayPrice(restaurant.price, restaurant)}</dd></div>
-          <div><dt>Chờ món ước tính</dt><dd>${restaurant.wait} phút</dd></div>
+          <div><dt>Chờ món ước tính</dt><dd>${initialWait(restaurant)} phút</dd></div>
         </dl>
         <div class="detail-plan" id="detail-plan">${detailPlan(id)}</div>
         <p class="data-note">${icon('info')} ${restaurant.map ? 'Thời gian chờ là ước tính, bạn có thể cập nhật khi đến quán.' : 'Thông tin quán và thời gian chờ là dữ liệu minh họa.'}</p>
@@ -627,3 +627,11 @@ request('/api/profile').then(saved => {
   renderRestaurantReviews();
   updateDetailPlan();
 }).catch(() => { if (lunch.mode() === 'live') showToast('Chưa tải được khẩu vị đã lưu.'); });
+
+const modeSelector = document.querySelector('#mode-menu');
+document.addEventListener('click', event => {
+  if (!modeSelector.contains(event.target) || event.target.closest('button')) modeSelector.open = false;
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape') modeSelector.open = false;
+});

@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { campusPaths } from '../public/campus-paths.js';
 import { advanceJourney, beginJourney, compareJourney, currentEstimate, returnWalk } from '../public/journey.js';
 import { livePlaces, liveRestaurants, walkingLeg } from '../public/live-data.js';
-import { estimateRestaurant, findPlans, findRestaurants, validateReview, walk } from '../public/model.js';
+import { estimateRestaurant, initialWait, findPlans, findRestaurants, validateReview, walk } from '../public/model.js';
 
 const lunch = { mode: 'live', start: 'C1', destination: 'D3', now: 705, deadline: 770, meal: 15, buffer: 5 };
 
@@ -69,4 +69,44 @@ test('Đổi quán thật dùng tuyến đi từ quán hiện tại và giữ ng
 test('Quán thật nhận đánh giá đã xác thực và dùng giá thực trả do người dùng nhập', () => {
   const input = { restaurantId: 'hanoi-a15', price: 35000, dish: 'Cơm suất', date: '2026-12-08', liked: 'Cơm và canh.', rating: 4 };
   assert.equal(validateReview(input, '2026-12-08').value.price, 35000);
+});
+
+test('Hải Yến → A1-5: báo thời gian còn chờ, đổi quán và nhận món', () => {
+  const input = { ...lunch, deadline: 755, budget: 40000 };
+  const plans = findPlans(input).options;
+  const first = plans.find(plan => plan.restaurant.id === 'hanoi-hai-yen');
+  assert.equal(first.estimatedArrival, 739);
+  assert.equal(plans.find(plan => plan.restaurant.id === 'hanoi-a15').estimatedArrival, 743);
+  const start = beginJourney(input, first, '2026-12-22');
+  const arrived = advanceJourney(start, { type: 'arrive' }, 710);
+  assert.equal(currentEstimate(arrived, 713).wait, 5);
+  const reported = advanceJourney(arrived, { type: 'report', wait: 25 }, 713);
+  const { current, alternative } = compareJourney(reported, 713, { budget: input.budget });
+  assert.equal(current.estimatedArrival, 759);
+  assert.equal(alternative.restaurant.id, 'hanoi-a15');
+  assert.equal(alternative.estimatedArrival, 750);
+  const switched = advanceJourney(reported, { type: 'switch', plan: alternative }, 713);
+  assert.equal(switched.quotedAt, null);
+  assert.equal(currentEstimate(switched, 713).wait, 8);
+  const waiting = advanceJourney(switched, { type: 'arrive' }, 722);
+  assert.equal(currentEstimate(waiting, 730).wait, 0);
+  assert.equal(waiting.status, 'ARRIVED');
+  const dining = advanceJourney(waiting, { type: 'dine' }, 730);
+  const returning = advanceJourney(dining, { type: 'finish' }, 745);
+  assert.equal(returning.stageAt + returnWalk(returning), 750);
+});
+
+test('Giữ thời gian riêng của quán, chỉ dùng 8 phút nếu thiếu dữ liệu', () => {
+  assert.equal(initialWait({}), 8);
+  assert.equal(initialWait({ wait: 0 }), 0);
+  for (const venue of liveRestaurants) {
+    const plan = estimateRestaurant(lunch, venue);
+    assert.equal(plan.wait, venue.wait ?? 8, venue.id);
+    const trip = beginJourney(lunch, plan, '2026-12-22');
+    const at = lunch.now + plan.outbound;
+    const arrived = advanceJourney(trip, { type: 'arrive' }, at);
+    assert.equal(currentEstimate(arrived, at).wait, plan.wait);
+    const updated = advanceJourney(arrived, { type: 'report', wait: 17 }, at + 1);
+    assert.equal(currentEstimate(updated, at + 2).wait, 16);
+  }
 });

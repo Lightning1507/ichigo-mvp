@@ -28,7 +28,7 @@ SQLite lưu khẩu vị và đánh giá công khai trong `data/ichigo.sqlite`. B
 
 `public/model.js` tính mọi chặng theo phút. **Giờ về dự kiến** cộng thời gian đi, chờ, ăn và quay về. **Mốc có dự phòng** cộng thêm thời gian dự phòng. **Phút dư** là phần còn lại sau mốc đó. Vì vậy, phương án có thể về đúng hạn và vẫn thiếu dự phòng.
 
-Hai chế độ dùng cùng phép tính. Giờ thực đọc đồng hồ theo `Asia/Ho_Chi_Minh`. Giờ mô phỏng chỉ đổi khi người dùng chỉnh giờ hoặc xác nhận số phút đã thực hiện. Giờ báo còn phải chờ tạo một mốc dự báo nhận món. Chỉnh mốc này giữ nguyên đồng hồ nếu người dùng không xác nhận thêm phút đã trôi qua.
+Hai chế độ dùng cùng phép tính. Giờ thực đọc đồng hồ theo `Asia/Ho_Chi_Minh`. Giờ mô phỏng tiến khi tua hoặc xác nhận chặng trong bản trình chiếu. Giờ báo còn phải chờ tạo một mốc dự báo nhận món. Chỉnh mốc này giữ nguyên đồng hồ nếu người dùng không xác nhận thêm phút đã trôi qua.
 
 `public/journey.js` giữ nhật ký các lần đến quán, mốc bắt đầu, điểm quay lại, hạn về và lựa chọn ban đầu. `public/lunch.js` lưu bản nháp và hành trình của mỗi chế độ trong khóa riêng của `sessionStorage`. Người dùng có thể đổi trang hoặc tải lại trong cùng tab để tiếp tục. Khi đã đến quán, phép tính đổi quán bắt đầu từ vị trí vừa xác nhận và cập nhật quán đích sau khi người dùng chọn **Đổi quán**.
 
@@ -63,7 +63,7 @@ Ichigo có bốn điểm trong trường gồm **C1, D3, D9 và B1**, cùng 23 q
 
 Bản đồ dùng Leaflet với dữ liệu đường, lối đi và tòa nhà đóng gói sẵn quanh Bách Khoa. Bộ sinh dữ liệu tìm tuyến trên mạng đường cho phép đi bộ, tính khoảng cách theo từng đoạn và làm tròn phút lên cho từng chặng. Phép tính hạn về dùng cùng thời gian đang hiển thị trên bản đồ. Nút **Mở Google Maps** đưa người dùng sang chỉ đường đi bộ theo hai đầu tuyến.
 
-Thời gian đi bộ là ước tính trên trích đoạn bản đồ, chưa tính tình trạng cổng và thời gian đi lại bên trong tòa nhà. Thời gian chờ món mặc định là ước tính và có thể cập nhật khi đến quán. Ảnh lấy từ hồ sơ quán hoặc thương hiệu. Mức giá công khai là mức tham khảo. Tình huống mẫu dùng cùng danh sách quán và tuyến đi bộ với đồng hồ mô phỏng.
+Thời gian đi bộ là ước tính trên trích đoạn bản đồ, chưa tính tình trạng cổng và thời gian đi lại bên trong tòa nhà. Thời gian chờ là ước tính riêng của từng quán. Nếu thiếu dữ liệu, Ichigo tạm tính 8 phút. Khi người dùng nhập số phút còn chờ tại quán, số đó thay thế ước tính cũ. Ảnh lấy từ hồ sơ quán hoặc thương hiệu. Mức giá công khai là mức tham khảo. Tình huống mẫu dùng cùng danh sách quán và tuyến đi bộ với đồng hồ mô phỏng.
 
 Dữ liệu địa lý dẫn xuất trong `public/campus-walk.js`, `public/campus-paths.js`, `public/campus-basemap.js` và `public/campus-network.js` dùng giấy phép ODbL 1.0 và ghi nhận OpenStreetMap. Để cập nhật tuyến, tải [trích đoạn OpenStreetMap quanh Bách Khoa](https://api.openstreetmap.org/api/0.6/map.json?bbox=105.8348,20.9965,105.854,21.013) về một tệp JSON, rồi chạy `python scripts/build-campus-map.py <đường-dẫn-tệp-json>`. [Bản quyền OpenStreetMap](https://www.openstreetmap.org/copyright).
 
