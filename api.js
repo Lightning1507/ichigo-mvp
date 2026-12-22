@@ -1,4 +1,4 @@
-import { demoReviews, emptyProfile } from './public/data.js';
+import { emptyProfile, seedReviews } from './public/data.js';
 import { validateProfile, validateReview } from './public/model.js';
 
 export const securityHeaders = {
@@ -59,7 +59,7 @@ export async function handleApi(request, store) {
       case 'GET /api/profile':
         return json(200, await loadProfile());
       case 'GET /api/reviews':
-        return json(200, [...await store.listReviews(), ...demoReviews]);
+        return json(200, [...await store.listReviews(), ...seedReviews]);
       case 'PUT /api/profile': {
         const { value, errors } = validateProfile(await readJson(request));
         if (errors) return json(422, { errors });

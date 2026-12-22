@@ -177,3 +177,5 @@ export const campusExampleReviews = [
   example: true,
   ...row
 }));
+
+export const seedReviews = [haiYenExampleReview, ...campusExampleReviews, ...demoReviews];

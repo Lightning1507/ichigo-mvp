@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { DatabaseSync } from 'node:sqlite';
 import { test } from 'node:test';
 import worker from '../worker.js';
+import { campusExampleReviews, haiYenExampleReview } from '../public/data.js';
 import { today } from '../public/model.js';
 
 test('Worker lưu D1, đặt cookie cho HTTPS và trả review đó cho khách khác', async () => {
@@ -51,7 +52,9 @@ test('Worker lưu D1, đặt cookie cho HTTPS và trả review đó cho khách k
     const items = await guest.json();
     assert.deepEqual(items[0], posted);
     assert.deepEqual(posted.authorProfile, profile);
-    assert.ok(items.some(item => item.example));
+    const expected = [haiYenExampleReview, ...campusExampleReviews];
+    assert.deepEqual(items.filter(item => item.example && item.restaurantId.startsWith('hanoi-')), expected);
+    assert.equal(db.prepare('SELECT COUNT(*) AS count FROM reviews').get().count, 1);
   } finally {
     db.close();
   }

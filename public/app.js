@@ -1,4 +1,4 @@
-import { campusExampleReviews, emptyProfile, haiYenExampleReview, needOptions, tasteOptions } from './data.js';
+import { emptyProfile, haiYenExampleReview, needOptions, seedReviews, tasteOptions } from './data.js';
 import { clock, initialWait, findRestaurants, getLocation, money, parseEnteredClock, restaurantsForMode, reviewRelevance, summarizeRatings, tasteLabel, today, validateProfile, validateReview } from './model.js';
 import { canChoose } from './journey.js';
 import { mountLunch } from './lunch.js';
@@ -335,11 +335,15 @@ async function loadReviews(animate = false) {
   const demo = lunch.mode() === 'demo';
   try {
     const load = request('/api/reviews');
-    const published = demo ? await load.catch(() => []) : await load;
+    const published = demo ? await load.catch(() => seedReviews) : await load;
     if (requestId !== reviewRequest) return;
-    const examples = demo ? campusExampleReviews : [];
-    reviews = demo ? [haiYenExampleReview, ...demoPosts, ...published, ...examples] : published;
-    venueRatings = summarizeRatings(demo ? [...demoPosts.map(item => ({ ...item, simulated: false })), ...published, haiYenExampleReview, ...examples] : published);
+    reviews = published;
+    if (demo) {
+      const featuredId = haiYenExampleReview.id;
+      const featured = published.filter(item => item.id === featuredId);
+      reviews = [...featured, ...demoPosts, ...published.filter(item => item.id !== featuredId)];
+    }
+    venueRatings = summarizeRatings(demo ? [...demoPosts.map(item => ({ ...item, simulated: false })), ...published] : published);
   } catch {
     if (requestId !== reviewRequest) return;
     reviewFailed = true;
