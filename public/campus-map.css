@@ -74,8 +74,10 @@
 .campus-map .campus-place-tooltip.leaflet-tooltip-top::before { border-top-color: #20392f; }
 .campus-key { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; }
 .campus-key span { display: inline-flex; align-items: center; gap: 5px; }
-.campus-key i { width: 10px; height: 10px; background: var(--lunch-green); border-radius: 50%; }
-.campus-key span + span i { background: #925132; }
+:root { --building-fill: #e6e7e0; --building-ink: #676767; }
+.campus-key i, .planning-map-key .key-place { width: 10px; height: 10px; background: var(--building-fill); box-shadow: inset 0 0 0 1px var(--building-ink); }
+.campus-key i { border-radius: 50%; }
+.campus-key span + span i { background: #925132; box-shadow: none; }
 
 #planning-form { align-items: start; }
 .planning-map-card {
@@ -103,7 +105,6 @@
 .planning-map-key { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 11px; list-style: none; padding: 0; color: var(--muted); font-size: 11px; }
 .planning-map-key li { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .planning-map-key i { display: inline-grid; place-items: center; width: 15px; height: 15px; border-radius: 50%; font: 700 9px/1 var(--sans); color: white; }
-.planning-map-key .key-place { width: 10px; height: 10px; background: #345747; }
 .planning-map-key .key-venue { width: 10px; height: 10px; background: #925132; }
 .planning-map-key .key-option { width: 10px; height: 10px; background: #33785c; }
 .key-start { background: #295e87; }

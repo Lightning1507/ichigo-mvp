@@ -1387,8 +1387,8 @@ body:has(#planner-view:not([hidden])) #journey-bar,
   }
 }
 .campus-pin-building .campus-pin-body {
-  background: #e6e7e0;
-  color: #66736c;
+  background: var(--building-fill);
+  color: var(--building-ink);
   border: 1px solid white;
   box-shadow: none;
   transform: scale(0.78);
