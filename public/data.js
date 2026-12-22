@@ -115,9 +115,65 @@ export const demoReviews = [
   { id: 'sample-8', restaurantId: 'mi-van-than', alias: 'Đức Anh', dish: 'Mì vằn thắn xá xíu', price: 43000, date: '2026-11-22', rating: 5, liked: 'Sợi mì dai, vằn thắn có lớp vỏ mỏng.', note: 'Mình đợi món khoảng 12 phút hôm quán đông.', authorProfile: { tastes: ['Thanh vị'], budget: 45000, needs: ['Ít dầu'] } }
 ].map(row => ({ ...row, example: true }));
 
+export const haiYenExampleReview = {
+  id: 'campus-example-d2a', restaurantId: 'hanoi-hai-yen', alias: 'Minh Anh',
+  dish: 'Cơm suất', price: 35000, rating: 4, date: '2025-11-18', visitTime: '11:50', waitMinutes: 8,
+  liked: 'Suất cơm có rau giá 35k. Mình hay chọn suất này vì có cả rau với canh, ăn vừa no.',
+  note: 'Hôm mình ghé chờ tầm 8 phút.',
+  authorProfile: { tastes: ['Nhiều rau'], budget: 40000, needs: ['Không cay'] },
+  example: true
+};
+
 export const campusExampleReviews = [
-  { id: 'campus-example-d2a', restaurantId: 'hanoi-hai-yen', dish: 'Cơm suất', price: 35000, rating: 4, visitTime: '11:50', waitMinutes: 8,
-    liked: 'Suất cơm có rau, ăn vừa đủ no.', note: 'Tình huống mẫu dùng 8 phút chờ món.', authorProfile: { tastes: ['Nhiều rau'], budget: 40000, needs: ['Không cay'] } },
-  { id: 'campus-example-a15', restaurantId: 'hanoi-a15', dish: 'Cơm suất', price: 35000, rating: 4, visitTime: '11:57', waitMinutes: 8,
-    liked: 'Mình chọn cơm suất vì còn giờ học sau bữa trưa.', authorProfile: { tastes: ['Thanh vị'], budget: 40000, needs: ['Không cay'] } }
-].map(row => ({ ...row, alias: 'Ichigo', date: '2025-11-18', example: true }));
+  { restaurantId: 'hanoi-a15', alias: 'Tuấn', dish: 'Cơm suất', price: 35000, rating: 4, visitTime: '11:57', waitMinutes: 8,
+    liked: 'Suất mình lấy có thịt, rau với canh. Ăn xong vừa no để còn về học.' },
+  { restaurantId: 'hanoi-hai-yen', alias: 'Linh', dish: 'Cơm suất', price: 38000, rating: 4, visitTime: '12:05', waitMinutes: 12,
+    liked: 'Mình gọi cơm với trứng và thịt. Canh vẫn nóng, nhưng lúc mình tới phải xếp hàng một lúc.' },
+  { restaurantId: 'hanoi-kombo', alias: 'Quang', dish: 'Cơm niêu bò', price: 65000, rating: 4,
+    liked: 'Phần cháy ở đáy giòn. Mình xin để sốt riêng nên ăn tới cuối vẫn còn giòn.' },
+  { restaurantId: 'hanoi-lotteria', alias: 'Hà', dish: 'Cơm gà', price: 48000, rating: 4,
+    liked: 'Gọi cơm gà cho nhanh. Suất vừa bụng, lúc trưa kiếm bàn mất thêm chút.' },
+  { restaurantId: 'hanoi-popeyes', alias: 'Hoàng', dish: 'Gà rán', price: 55000, rating: 4,
+    liked: 'Gà mới rán nên vỏ còn giòn. Suất cay cay hơn mình nghĩ.' },
+  { restaurantId: 'hanoi-xoi-yen', alias: 'Trang', dish: 'Xôi gà', price: 40000, rating: 5,
+    liked: 'Hộp xôi khá đầy, mình ăn nửa hộp đã thấy no. Mua mang đi tiện hơn.' },
+  { restaurantId: 'hanoi-phu-cuong', alias: 'Thảo', dish: 'Bánh tráng cuốn thịt heo', price: 85000, rating: 4,
+    liked: 'Rau nhiều, cuốn mấy miếng vẫn còn rau. Mắm hơi đậm nên mình chấm ít.' },
+  { restaurantId: 'hanoi-dung-hanh', alias: 'Huy', dish: 'Bánh mì giò chả', price: 25000, rating: 5,
+    liked: 'Bánh gọn, cầm đi ăn được. Hôm mình ghé chả cắt khá dày.' },
+  { restaurantId: 'hanoi-chuc-thuy', alias: 'Phương', dish: 'Bún ốc', price: 50000, rating: 4,
+    liked: 'Nước dùng hơi chua, ăn với rau hợp. Mình gọi bát thường là đủ.' },
+  { restaurantId: 'hanoi-zin-chicken', alias: 'Vũ', dish: 'Gà rán sốt bơ tỏi', price: 105000, rating: 4,
+    liked: 'Đi hai đứa gọi chung gà với khoai. Sốt bơ tỏi thơm nhưng hơi ngọt với mình.' },
+  { restaurantId: 'hanoi-ga-zon', alias: 'Khánh', dish: 'Cơm gà da giòn', price: 35000, rating: 5,
+    liked: 'Da gà giòn thật, cơm có dưa ăn đỡ ngấy. Mình ghé trước 12 giờ thì lấy suất khá nhanh.' },
+  { restaurantId: 'hanoi-ririmimi', alias: 'Duy', dish: 'Buffet gà rán', price: 169000, rating: 4,
+    liked: 'Gà gọi từng lượt nên ra còn nóng. Đi lúc nghỉ trưa ngắn thì hơi vội.' },
+  { restaurantId: 'hanoi-my-beo', alias: 'Vy', dish: 'Bún đậu đầy đủ', price: 50000, rating: 4,
+    liked: 'Mẹt có chả cốm với thịt, đậu ra còn nóng. Lần sau mình sẽ xin ít mắm hơn.' },
+  { restaurantId: 'hanoi-vi-nha', alias: 'Đạt', dish: 'Xôi xéo', price: 25000, rating: 4,
+    liked: 'Xôi mềm, hành phi nhiều. Mình mua mang về giảng đường ăn giữa hai tiết.' },
+  { restaurantId: 'hanoi-kfc-ltn', alias: 'An', dish: 'Gà rán', price: 55000, rating: 3,
+    liked: 'Miếng gà còn nóng, khoai hơi mềm. Giờ trưa mình đợi lâu hơn lần trước.' },
+  { restaurantId: 'hanoi-nam-phuong', alias: 'My', dish: 'Cơm tấm sườn', price: 40000, rating: 4,
+    liked: 'Sườn nêm vừa miệng, đồ chua ăn kèm đỡ ngấy. Mình xin thêm chút nước mắm.' },
+  { restaurantId: 'hanoi-bun-duc', alias: 'Nghĩa', dish: 'Bún móng giò', price: 35000, rating: 4,
+    liked: 'Bát thường cũng nhiều bún. Móng giò mềm, mình ăn hết mà chưa cần gọi thêm.' },
+  { restaurantId: 'hanoi-com-tho-k2', alias: 'Lan', dish: 'Cơm thố gà', price: 50000, rating: 4,
+    liked: 'Cơm nóng, có chút cháy ở dưới. Rau ít hơn mình tưởng.' },
+  { restaurantId: 'hanoi-com-tho-tdd', alias: 'Tùng', dish: 'Cơm thố', price: 60000, rating: 3,
+    liked: 'Suất đầy và dễ mang đi. Hôm đông mình phải hỏi lại mới biết còn phải đợi.' },
+  { restaurantId: 'hanoi-ba-tam', alias: 'Bình', dish: 'Bún riêu', price: 60000, rating: 4,
+    liked: 'Nước riêu hơi chua, có đậu và rau sống. Mình ăn bát thường thấy vừa.' },
+  { restaurantId: 'hanoi-bun-ca-cham', alias: 'Mai', dish: 'Bún cá chấm', price: 45000, rating: 5,
+    liked: 'Cá để riêng nên tới cuối vẫn giòn. Mình chấm từng miếng, không đổ hết vào bát.' },
+  { restaurantId: 'hanoi-co-lien', alias: 'Sơn', dish: 'Bún cá', price: 50000, rating: 4,
+    liked: 'Nước dùng dễ ăn, cá không bị tanh. Hôm mình tới sát 12 giờ thì bàn khá kín.' },
+  { restaurantId: 'hanoi-hong-dong', alias: 'Ngọc', dish: 'Bánh xèo', price: 50000, rating: 4,
+    liked: 'Bánh ra nóng, mép giòn. Đi cùng bạn gọi thêm bánh gối thì vừa.' }
+].map(row => ({
+  id: row.restaurantId === 'hanoi-a15' ? 'campus-example-a15' : 'campus-example-' + row.restaurantId,
+  date: '2025-11-18',
+  example: true,
+  ...row
+}));

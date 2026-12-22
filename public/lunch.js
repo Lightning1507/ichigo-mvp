@@ -236,7 +236,7 @@ export function mountLunch({ venueRating, getProfile, getReviews, onModeChange, 
 
   function fresh(next) {
     if (next === 'demo')
-      return { minute: demoDefaults.now, draft: { ...demoDefaults, deadline: 755 }, searched: false };
+      return { minute: demoDefaults.now, draft: { ...demoDefaults, meal: 10 }, searched: false };
     const previous = read('sessionStorage', 'ichigo.lunch.v2.live')?.draft;
     const stored = read('localStorage', deadlineKey);
     return {

@@ -144,7 +144,6 @@
       </div>
     </section>
   </main>
-  <footer class="site-footer"><div class="wrap"><span><strong>Ichigo</strong> · Ăn trưa Bách khoa</span><span>MVP Nhóm B</span></div></footer>
   <div id="toast" class="toast" role="status" hidden></div>
   <dialog id="venue-reviews-dialog" class="u305-sh" aria-labelledby="venue-reviews-title" aria-describedby="venue-reviews-summary">
     <div class="venue-reviews-panel">
@@ -168,9 +167,10 @@
           <button class="button button-plain budget-choice" type="button" data-budget="30000">30.000 ₫</button>
           <button class="button button-plain budget-choice" type="button" data-budget="35000">35.000 ₫</button>
           <button class="button button-plain budget-choice" type="button" data-budget="40000">40.000 ₫</button>
-          <button class="button button-plain budget-choice" type="button" data-budget="">Mức khác</button>
+          <button class="button button-plain budget-choice" type="button" data-budget="" aria-controls="custom-budget" aria-expanded="false">Mức khác</button>
         </div>
-        <label class="field">Ngân sách mỗi bữa (₫)<input name="budget" type="number" min="1000" max="1000000" step="1" inputmode="numeric" placeholder="Ví dụ 40000" required><span class="field-error" data-error="budget"></span></label>
+        <label class="field" id="custom-budget" hidden>Ngân sách mỗi bữa (₫)<input name="budget" type="number" min="1000" max="1000000" step="1" inputmode="numeric" placeholder="Ví dụ 45000" required></label>
+        <span class="field-error" data-error="budget" role="alert" hidden></span>
         <fieldset><legend>Khẩu vị</legend><div class="chips" id="tastes"></div></fieldset>
         <fieldset><legend>Yêu cầu ăn uống</legend><div class="chips" id="needs"></div></fieldset>
         <p class="profile-status" id="profile-status" role="status"></p>

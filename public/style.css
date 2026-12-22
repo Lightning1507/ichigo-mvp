@@ -328,9 +328,6 @@ button.venue-rating-link:hover, button.venue-rating-link:focus-visible { backgro
 .detail-reviews .section-heading { align-items: center; }
 .detail-reviews h2 { font-size: clamp(23px, 3.5vw, 32px); }
 .detail-actions { display: flex; flex-wrap: wrap; gap: 7px; }
-.site-footer { padding: 15px 0; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
-.site-footer > div { display: flex; justify-content: space-between; gap: 10px; }
-.site-footer strong { color: var(--berry-dark); }
 
 dialog {
   width: min(540px, calc(100vw - 28px)); max-height: min(90dvh, 780px);

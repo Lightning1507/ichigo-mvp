@@ -1,4 +1,4 @@
-import { campusExampleReviews, emptyProfile, needOptions, tasteOptions } from './data.js';
+import { campusExampleReviews, emptyProfile, haiYenExampleReview, needOptions, tasteOptions } from './data.js';
 import { clock, initialWait, findRestaurants, getLocation, money, parseEnteredClock, restaurantsForMode, reviewRelevance, summarizeRatings, tasteLabel, today, validateProfile, validateReview } from './model.js';
 import { canChoose } from './journey.js';
 import { mountLunch } from './lunch.js';
@@ -8,6 +8,9 @@ import { mountReviewRating, mountReviewTabs } from './review-controls.js';
 import { $, $$, escape, icon, makeChips, request, setErrors, setOptions } from './ui.js';
 
 const profileForm = $('#profile-form');
+const customBudgetField = $('#custom-budget');
+const customBudgetButton = $('[data-budget=""]', profileForm);
+const budgetPresets = $$('[data-budget]:not([data-budget=""])', profileForm);
 const reviewForm = $('#review-form');
 const reviewPlace = $('#review-place');
 const restaurantSearch = $('#restaurant-search');
@@ -335,8 +338,8 @@ async function loadReviews(animate = false) {
     const published = demo ? await load.catch(() => []) : await load;
     if (requestId !== reviewRequest) return;
     const examples = demo ? campusExampleReviews : [];
-    reviews = demo ? [...demoPosts, ...published, ...examples] : published;
-    venueRatings = summarizeRatings(demo ? [...demoPosts.map(item => ({ ...item, simulated: false })), ...published, ...examples] : published);
+    reviews = demo ? [haiYenExampleReview, ...demoPosts, ...published, ...examples] : published;
+    venueRatings = summarizeRatings(demo ? [...demoPosts.map(item => ({ ...item, simulated: false })), ...published, haiYenExampleReview, ...examples] : published);
   } catch {
     if (requestId !== reviewRequest) return;
     reviewFailed = true;
@@ -442,16 +445,20 @@ function profileVenue() {
 }
 
 function syncBudgetChoices() {
-  for (const button of $$('[data-budget]', profileForm)) {
-    const value = profileForm.elements.budget.value;
-    button.setAttribute('aria-pressed', String(button.dataset.budget ? button.dataset.budget === value : Boolean(value) && !['30000', '35000', '40000'].includes(value)));
-  }
+  const value = profileForm.elements.budget.value;
+  const expanded = !customBudgetField.hidden;
+  const preset = budgetPresets.find(button => button.dataset.budget === value);
+  for (const button of budgetPresets) button.setAttribute('aria-pressed', String(!expanded && button === preset));
+  customBudgetButton.setAttribute('aria-expanded', String(expanded));
+  customBudgetButton.setAttribute('aria-pressed', String(expanded || Boolean(value && !preset)));
+  customBudgetButton.textContent = !expanded && value && !preset ? 'Mức khác · ' + money(Number(value)) : 'Mức khác';
 }
 
 function openProfile() {
   setErrors(profileForm, {});
   const active = activeProfile();
   profileForm.elements.budget.value = active.budget ?? '';
+  customBudgetField.hidden = true;
   $('#profile-demo-note').hidden = lunch.mode() !== 'demo';
   $('#profile-reviews').hidden = true;
   $('#profile-cancel').textContent = 'Hủy';
@@ -547,9 +554,14 @@ for (const node of [$('#profile-dialog'), $('#review-dialog')]) node.addEventLis
 profileForm.addEventListener('click', event => {
   const budget = event.target.closest('[data-budget]');
   if (!budget) return;
-  profileForm.elements.budget.value = budget.dataset.budget;
-  profileForm.elements.budget.dispatchEvent(new Event('input', { bubbles: true }));
-  profileForm.elements.budget.focus();
+  const input = profileForm.elements.budget;
+  const wasHidden = customBudgetField.hidden;
+  customBudgetField.hidden = budget !== customBudgetButton;
+  if (customBudgetField.hidden) input.value = budget.dataset.budget;
+  else if (wasHidden && budgetPresets.some(button => button.dataset.budget === input.value)) input.value = '';
+  setErrors(profileForm, {});
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  if (!customBudgetField.hidden) input.focus();
 });
 profileForm.addEventListener('input', () => {
   syncBudgetChoices();
@@ -567,6 +579,7 @@ profileForm.addEventListener('submit', event => {
   event.preventDefault();
   const fields = new FormData(profileForm);
   const data = { tastes: fields.getAll('tastes'), budget: numeric(fields.get('budget')), needs: fields.getAll('needs') };
+  if (customBudgetField.hidden && !Number.isFinite(data.budget)) customBudgetButton.focus();
   const demo = lunch.mode() === 'demo';
   submit(profileForm, validateProfile, data, value => {
     if (!demo) return request('/api/profile', 'PUT', value);
